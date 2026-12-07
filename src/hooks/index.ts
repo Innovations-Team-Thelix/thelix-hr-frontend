@@ -321,7 +321,11 @@ export function useUpdateMyProfile() {
       return res.data;
     },
     onSuccess: () => {
+      // Two hooks cache the same profile: ["my-profile"] (this file) and
+      // ["employees", "me"] (useEmployees.ts, used by the app layout).
+      // Refresh both so every view shows the saved values.
       queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["employees", "me"] });
     },
   });
 }
