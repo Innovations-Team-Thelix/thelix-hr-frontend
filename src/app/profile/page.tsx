@@ -49,7 +49,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DocumentList } from "@/components/documents/document-list";
 import { UploadDocumentModal } from "@/components/documents/upload-document-modal";
 import { useMyProfile, useUpdateMyProfile, useMyLeaveBalances, useSalaryHistory,
-  useAuthStore, useEffectiveRole
+  useAuthStore
 } from "@/hooks";
 import { AttendanceHistoryTab } from "@/components/employees/attendance-history-tab";
 import { CompensationSummary } from "@/components/employees/compensation-summary";
@@ -122,8 +122,6 @@ function InfoRow({
 export default function ProfilePage() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const { user } = useAuthStore();
-  const effectiveRole = useEffectiveRole();
-  const isAdmin = effectiveRole === "Admin";
   const { data: profile, isLoading } = useMyProfile();
   const { data: leaveBalances, isLoading: balancesLoading } = useMyLeaveBalances();
   const { data: salaryHistory } = useSalaryHistory(profile?.id || "", { enabled: !!profile });
@@ -313,8 +311,11 @@ export default function ProfilePage() {
                   <InfoRow icon={User} label="Full Name" value={profile.fullName} />
                   <InfoRow
                     icon={Calendar}
-                    label="Birth Day Date"
-                    value={formatBirthDate(profile.dateOfBirth, isAdmin)}
+                    label="Date of Birth"
+                    // Your own profile always shows the year: it's your data, and
+                    // without it a corrected birth year looked like it never saved.
+                    // Other people's profiles still hide the year from non-admins.
+                    value={formatBirthDate(profile.dateOfBirth, true)}
                   />
                   <InfoRow icon={PersonStanding} label="Gender" value={profile.gender} />
                   <InfoRow icon={Globe} label="Nationality" value={profile.nationality} />

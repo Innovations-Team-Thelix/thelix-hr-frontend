@@ -304,6 +304,9 @@ export function useUpdateMyProfile() {
     },
     onSuccess: (updatedProfile) => {
       queryClient.setQueryData(employeeKeys.me(), updatedProfile);
+      // The profile page reads the same data under ["my-profile"] (hooks/index.ts).
+      queryClient.invalidateQueries({ queryKey: ['my-profile'] });
+      queryClient.invalidateQueries({ queryKey: [...employeeKeys.me(), 'completion'] });
       toast.success('Profile updated successfully.');
     },
     onError: (error: any) => {
